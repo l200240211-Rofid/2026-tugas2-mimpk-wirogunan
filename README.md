@@ -8,6 +8,8 @@
 
 Website madrasah dan dashboard pengurus untuk Tugas 2 TIF1336 Pemrograman Web Berbasis Framework.
 
+**Deployment produksi dilaporkan aktif** di AWS EC2 Jakarta. [Website HTTPS](https://mimpk-wirogunan.xyz/) · [Login CMS](https://mimpk-wirogunan.xyz/masuk) · [Swagger UI](https://mimpk-wirogunan.xyz/api/docs/)
+
 ![Django REST Framework](https://img.shields.io/badge/Django%20REST-Framework-092E20)
 ![React dan Vite](https://img.shields.io/badge/React%20%2B%20Vite-Frontend-646CFF)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1)
@@ -113,7 +115,7 @@ flowchart LR
     S3 -. Unduh paket deployment .-> Paket
 ```
 
-Jalur unggahan dan pembacaan media aktif tetap berada pada volume Docker. S3 hanya membawa artefak rilis.
+Media aktif menggunakan volume Docker persisten yang dibaca Nginx melalui `/srv/media`. Amazon S3 hanya digunakan untuk transfer paket deployment melalui bucket privat.
 
 ## Preview website
 
@@ -239,7 +241,7 @@ Saat keluar, server mencabut token melalui `POST /api/auth/logout/` dan frontend
 
 ## Hasil pengujian
 
-**Riwayat audit 28 Desember 2026.** Pemeriksaan berikut memakai basis data terisolasi. [Laporan audit awal](AUDIT_REPORT_FINAL.md)
+**Riwayat audit 28 Desember 2026.** Pemeriksaan berikut memakai basis data terisolasi. [Riwayat dan tindak lanjut audit](AUDIT_REPORT_FINAL.md)
 
 | Pemeriksaan | Hasil yang tercatat |
 | --- | --- |
@@ -258,20 +260,27 @@ Saat keluar, server mencabut token melalui `POST /api/auth/logout/` dan frontend
 | PostgreSQL dan backend | Kedua layanan berstatus `healthy`. |
 | Frontend | Berhasil berjalan. |
 | Restart layanan | Persistensi data setelah restart berhasil. |
-| Menjalankan proyek dari clone bersih | **Pending**. |
+| Menjalankan proyek dari clone bersih untuk demonstrasi | **Pending**. |
+
+**Pengujian Docker lokal terisolasi pada 29 Desember 2026, berdasarkan hasil verifikasi pengguna**
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Tes otomatis | **46/46 lulus** dalam **27,043 detik**. |
+| Migrasi aplikasi `website` | **24/24 berhasil** (`0001`–`0024`). |
+| Backend dan PostgreSQL | Kedua layanan berstatus `healthy`. |
+| Frontend | Berjalan di [localhost:3001](http://localhost:3001/). |
 
 **Pengujian AWS staging dan verifikasi produksi berdasarkan laporan pengguna**
 
 | Lingkungan | Pemeriksaan | Hasil |
 | --- | --- | --- |
-| AWS staging | Suite PostgreSQL | **46 tes lulus** dalam **81,497 detik**. Django system check tidak menemukan masalah. |
-| AWS staging | Migrasi dan kompatibilitas rollback | Migrasi `0001`–`0024` berhasil. Keempat kolom `gambar_disembunyikan` memiliki default SQL array JSON kosong (`[]`). Empat operasi insert dan healthcheck dengan image lama berhasil. |
-| Produksi | Migrasi | Migrasi `0001`–`0024` berhasil diterapkan. |
+| AWS staging | Suite PostgreSQL | **46/46 tes otomatis lulus** dalam **81,497 detik**. Django system check tidak menemukan masalah. |
+| AWS staging | Migrasi dan kompatibilitas rollback | **24/24 migrasi** aplikasi `website` (`0001`–`0024`) berhasil. Keempat kolom `gambar_disembunyikan` memiliki default SQL array JSON kosong (`[]`). Empat operasi insert dan healthcheck dengan image lama berhasil. |
+| Produksi | Migrasi | **24/24 migrasi** aplikasi `website` (`0001`–`0024`) berhasil diterapkan. |
 | Produksi | Layanan | Backend dan PostgreSQL `healthy`. Frontend berjalan. |
 | Produksi | API publik | Enam endpoint publik menghasilkan HTTP `200`. Healthcheck menghasilkan `{"status":"ok"}`. |
 | Produksi | Tampilan | Website dan CMS diperiksa secara manual oleh pengguna. |
-
-Suite 46 tes dijalankan di AWS staging. Pemeriksaan produksi mencakup migrasi, kondisi layanan, endpoint publik, dan tampilan.
 
 **Audit dependensi manual oleh pengguna**
 
@@ -279,7 +288,7 @@ Suite 46 tes dijalankan di AWS staging. Pemeriksaan produksi mencakup migrasi, k
 | --- | --- |
 | `npm audit` | 0 kerentanan terdeteksi. |
 | `npm audit --omit=dev` | 0 kerentanan terdeteksi. |
-| `uv audit` | 1 kerentanan pada Pillow 13.0.0. Versi perbaikan belum tersedia saat audit dilakukan. [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) |
+| `uv audit` | 1 kerentanan pada Pillow 13.0.0. Versi perbaikan belum tersedia saat audit dilakukan. Status pembaruan dan audit ulang masih **Pending**. [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) |
 
 Dari `backend/`, jalankan `uv run --locked python manage.py check`, `uv run --locked python manage.py makemigrations --check --dry-run`, dan `uv run --locked python manage.py test` dengan konfigurasi database pengembangan yang terpisah dari data aktif. Dari `frontend/`, jalankan `npm run lint` dan `npm run build`.
 
@@ -346,12 +355,12 @@ Saat rollback image, pertahankan migrasi `0023` dan `0024` agar default SQL teta
 
 ## Panduan deployment
 
-**Status deployment: aktif.** Instance produksi menggunakan AWS EC2 `t3.small` dengan Ubuntu 24.04 LTS di Asia Pacific (Jakarta), `ap-southeast-3`. Satu project Docker Compose menjalankan Nginx dengan frontend React, backend Django DRF melalui Gunicorn, dan PostgreSQL 17. Nginx mengakhiri TLS menggunakan sertifikat Let's Encrypt untuk domain utama serta menyajikan frontend dan API pada origin yang sama. Gunicorn dan PostgreSQL tidak dipublikasikan langsung ke internet. Overlay produksi mengatur `DEBUG=False`, cookie aman, dan HSTS. [Overlay produksi](compose.production.yaml)
+Produksi dilaporkan berjalan pada AWS EC2 `t3.small` dengan Ubuntu 24.04 LTS di Asia Pacific (Jakarta), `ap-southeast-3`. Satu project Docker Compose menjalankan Nginx dengan frontend React, backend Django DRF melalui Gunicorn, dan PostgreSQL 17. Nginx mengakhiri TLS menggunakan sertifikat Let's Encrypt untuk domain utama serta menyajikan frontend dan API pada origin yang sama. Gunicorn dan PostgreSQL menggunakan jaringan internal Compose. Overlay produksi mengatur `DEBUG=False`, cookie aman, dan HSTS. [Overlay produksi](compose.production.yaml)
 
 1. Siapkan paket rilis yang telah disanitasi dan transfer melalui bucket S3 privat. Cocokkan SHA-256 sebelum menerapkan paket pada host. Unggahan website tetap berada di volume media Docker.
 2. Pertahankan nama project Compose dan volume yang sudah digunakan. Cadangkan PostgreSQL serta media, verifikasi checksum, dan siapkan image versi sebelumnya untuk rollback.
 3. Validasi konfigurasi Compose, bangun image aplikasi, lalu perbarui backend dan frontend. Periksa status migrasi, healthcheck, login CMS, pengelolaan gambar, serta akses media setelah refresh.
-4. Verifikasi perpanjangan otomatis sertifikat produksi. Statusnya masih **Pending**. [Panduan produksi dan rollback](backend/README.md#persiapan-produksi-dan-verifikasi-https)
+4. Verifikasi perpanjangan otomatis sertifikat produksi dan pengiriman email melalui relay SMTP. Keduanya masih **Pending**, bersama verifikasi rotasi secret historis pada semua lingkungan yang pernah memakainya. [Panduan produksi dan rollback](backend/README.md#persiapan-produksi-dan-verifikasi-https) · [Tindak lanjut audit](AUDIT_REPORT_FINAL.md)
 
 Rujukan akademik tersedia pada [ketentuan deployment Tugas 2](https://github.com/tif1336/2026-tugas2-membangun-website-prm-aum-dengan-drf#bagian-d--deployment-dan-domain).
 
@@ -375,25 +384,27 @@ Rujukan akademik tersedia pada [ketentuan deployment Tugas 2](https://github.com
 | Website | [mimpk-wirogunan.xyz](https://mimpk-wirogunan.xyz/) | Tampilan diperiksa manual oleh pengguna. |
 | Login CMS | [mimpk-wirogunan.xyz/masuk](https://mimpk-wirogunan.xyz/masuk) | Tampilan CMS diperiksa manual oleh pengguna. |
 | API | [mimpk-wirogunan.xyz/api/](https://mimpk-wirogunan.xyz/api/) | **Pending** konfirmasi URL ini secara individual. Laporan enam endpoint publik HTTP `200` tidak merinci URL yang diuji. |
-| Swagger | [mimpk-wirogunan.xyz/api/docs/](https://mimpk-wirogunan.xyz/api/docs/) | **Pending** verifikasi akses produksi. |
+| Swagger | [mimpk-wirogunan.xyz/api/docs/](https://mimpk-wirogunan.xyz/api/docs/) | Pengguna memverifikasi respons HTTP `200` melalui `Invoke-WebRequest` pada 29 Desember 2026. |
 | Healthcheck | [mimpk-wirogunan.xyz/api/health/](https://mimpk-wirogunan.xyz/api/health/) | Status `ok` berdasarkan pemeriksaan produksi oleh pengguna. |
 
-Pemeriksaan DNS dilakukan dari workspace. Sambungan HTTPS langsung dari sesi workspace tidak tersedia, sehingga status website, CMS, dan healthcheck di atas mengacu pada hasil pengguna.
+Pemeriksaan DNS tercatat dari workspace. Status website, CMS, dan healthcheck di atas mengacu pada hasil pemeriksaan pengguna.
 
 Ketentuan tugas meminta frontend di domain sendiri dengan HTTPS. Domain yang meniru nama resmi organisasi memerlukan persetujuan tertulis dari pengurus. [Ketentuan domain dosen](https://github.com/tif1336/2026-tugas2-membangun-website-prm-aum-dengan-drf#d2-domain-wajib)
 
 ## Video demonstrasi
 
-**Tautan video: Pending.** Demonstrasi 5–10 menit mencakup halaman publik dan tampilan HP, Swagger, login CMS, publikasi berita bergambar, alur pesan dan validasinya, startup Docker dari folder bersih, serta konfigurasi DNS dan environment dengan nilai rahasia disamarkan. **Slide presentasi: Pending.** [Ketentuan pengumpulan](https://github.com/tif1336/2026-tugas2-membangun-website-prm-aum-dengan-drf#yang-dikumpulkan)
+**Tautan video dan slide presentasi (PPT) masih Pending.** Demonstrasi 5–10 menit mencakup halaman publik dan tampilan HP, Swagger, login CMS, publikasi berita bergambar, alur pesan dan validasinya, startup Docker dari folder bersih, serta konfigurasi DNS dan environment dengan nilai rahasia disamarkan. [Ketentuan pengumpulan](https://github.com/tif1336/2026-tugas2-membangun-website-prm-aum-dengan-drf#yang-dikumpulkan)
 
 ## Kontribusi dan kredit
 
-| Anggota | Lingkup kontribusi terdokumentasi | Bukti commit pada repositori tujuan |
+| Anggota | Lingkup kontribusi | PR dan commit |
 | --- | --- | --- |
-| Rofid Hidayatullah | **Pending konfirmasi tim** | **Pending verifikasi** |
-| Hillary Aryodhito Juan M.Y | **Pending konfirmasi tim** | **Pending verifikasi** |
+| Hillary Aryodhito Juan M.Y (L200240215, kelas C) | Frontend React/Vite, meliputi halaman publik, komponen, aset, routing, klien API, serta antarmuka login dan pengelolaan konten CMS. | [PR #1](https://github.com/l200240211-Rofid/2026-tugas2-mimpk-wirogunan/pull/1), **7 commit** (`f8028ce` adalah commit merge). |
+| Rofid Hidayatullah (L200240211, kelas C) | Backend Django REST Framework, meliputi model, migrasi, seed, REST API publik, API dan izin CMS, serta tes otomatis. Infrastruktur mencakup Docker Compose, Nginx, deployment AWS EC2, dan ops untuk audit, sinkronisasi, backup, serta pemulihan. | [PR #2](https://github.com/l200240211-Rofid/2026-tugas2-mimpk-wirogunan/pull/2), **8 commit** (`7177983` adalah commit merge). |
 
-- **Penggunaan ulang kode Tugas 1 atau kode pihak ketiga** — **Pending konfirmasi** untuk bagian kode, tautan repositori asal, dan lisensi. Riwayat repo tujuan belum terverifikasi dari workspace.
+Pembagian CMS mengikuti lapisan aplikasi. Hillary mengerjakan antarmuka dan pemanggilan API dari browser. Rofid mengerjakan endpoint, aturan akses, dan penyimpanan data di server. Jumlah commit dihitung dari riwayat Git lokal masing-masing PR di luar commit merge.
+
+- **Penggunaan ulang kode Tugas 1 atau kode pihak ketiga** — **Pending konfirmasi** untuk bagian kode, tautan repositori asal, dan lisensi.
 - **Dependensi proyek** — Rujukan teknologi dan lisensi masing-masing tersedia pada proyek [Django REST Framework](https://www.django-rest-framework.org/), [React](https://react.dev/), [Vite](https://vite.dev/), dan [Lucide](https://lucide.dev/). Versi yang dipakai dicatat dalam [lockfile backend](backend/uv.lock) dan [lockfile frontend](frontend/package-lock.json).
 - **Logo madrasah dan foto** — Header memakai aset logo yang dirujuk oleh situs di workspace. Izin penggunaan serta kredit lengkap logo dan foto **Pending**. Jika aset Muhammadiyah dari acuan dosen dipakai, sertakan atribusi sesuai halaman sumber dan ketentuan tugas. [Acuan logo dan atribusi](https://github.com/tif1336/2026-tugas2-membangun-website-prm-aum-dengan-drf#memilih-prmaum-dan-mengumpulkan-data)
 

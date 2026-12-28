@@ -1,0 +1,51 @@
+map $request_method $mimpk_post_ip {
+    default "";
+    POST $binary_remote_addr;
+}
+limit_req_zone $mimpk_post_ip zone=mimpk_login:10m rate=10r/m;
+limit_req_zone $mimpk_post_ip zone=mimpk_contact:10m rate=1r/m;
+
+server {
+    listen 80 default_server;
+    server_name _;
+    return 404;
+}
+
+server {
+    listen 80;
+    server_name ${DJANGO_PUBLIC_HOST};
+    return 308 https://${DJANGO_PUBLIC_HOST}$request_uri;
+}
+
+server {
+    listen 443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+    return 404;
+}
+
+server {
+    listen 443 ssl;
+    server_name ${DJANGO_PUBLIC_HOST};
+    ssl_certificate /etc/nginx/tls/fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    add_header Strict-Transport-Security "max-age=${DJANGO_HSTS_SECONDS}" always;
+    proxy_hide_header Strict-Transport-Security;
+    limit_req_status 429;
+
+    include /etc/nginx/mimpk/site.conf;
+
+    location = /api/auth/token/ {
+        limit_req zone=mimpk_login burst=5 nodelay;
+        include /etc/nginx/mimpk/api.conf;
+    }
+    location = /admin/login/ {
+        limit_req zone=mimpk_login burst=5 nodelay;
+        include /etc/nginx/mimpk/api.conf;
+    }
+    location = /api/pesan/ {
+        limit_req zone=mimpk_contact burst=4 nodelay;
+        include /etc/nginx/mimpk/api.conf;
+    }
+}

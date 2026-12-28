@@ -2,7 +2,8 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from website.models import (
@@ -12,10 +13,12 @@ from website.models import (
 
 
 class Command(BaseCommand):
-    help = "Memasukkan data riil SDIT Muhammadiyah Al-Kautsar"
+    help = "Seed historis SDIT Al-Kautsar untuk lingkungan development."
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if settings.PRODUCTION:
+            raise CommandError("Seed SDIT Al-Kautsar dinonaktifkan di produksi MIM PK Wirogunan.")
 
         # 1. PROFIL SEKOLAH
         Profil.objects.get_or_create(
@@ -67,8 +70,8 @@ class Command(BaseCommand):
                 ),
 
                 "telepon": "02717652586",
-                "email": "sditalkautsar@yahoo.com",
-                "jam_layanan": "",
+                "email": "mimpkwirogunan@gmail.com",
+                "jam_layanan": "Senin–Kamis, 07.00–15.00 WIB",
 
                 "statistik_1_label": "Tahun Berdiri",
                 "statistik_1_nilai": 2003,
@@ -281,6 +284,7 @@ class Command(BaseCommand):
                     tahun, bulan, hari, tzinfo=wib
                 ),
                 defaults={
+                    "diarsipkan": True,
                     "tempat": "Belum terverifikasi",
                     "keterangan": (
                         keterangan
@@ -292,16 +296,16 @@ class Command(BaseCommand):
         # 6. TAUTAN TERKAIT
         tautan_list = [
             (
-                "Website Resmi SDIT Al-Kautsar",
-                "https://alkautsarjaya.sch.id/"
-            ),
-            (
                 "PDM Kabupaten Sukoharjo",
                 "https://pdmsukoharjo.or.id/"
             ),
             (
                 "Pimpinan Pusat Muhammadiyah",
                 "https://muhammadiyah.or.id/"
+            ),
+            (
+                "Kementerian Agama RI",
+                "https://kemenag.go.id/"
             ),
         ]
 

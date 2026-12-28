@@ -2,14 +2,31 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # Python
 .venv/
+venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Django
-db.sqlite3
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 media/
 staticfiles/
 
@@ -17,6 +34,22 @@ staticfiles/
 node_modules/
 dist/
 .next/
+.vite/
+
+# Security
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.csr
+*.jks
+*.keystore
+/tls/
+/.tls/
+/certs/
 
 # Editor
 .vscode/
@@ -28,3 +61,43 @@ dist/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Backup files
+/backups/
+/backend/backup_*.json
+*.dump
+*.pgdump
+*.pg_dump
+*.backup
+*.dump.gz
+*.dump.zst
+*.dump.sql
+*.backup.sql
+dump.sql
+*.sql.gz
+*.sql.xz
+*.sql.zst
+*.sql.bz2
+*.sql.zip
+postgres-*.sql
+pg_dump*.sql
+backup-*.sql
+backup_*.sql
+backup-*.tar*
+backup_*.tar*
+backup-*.zip
+backup_*.zip
+backup-*.tgz
+backup_*.tgz
+backup-*.7z
+backup_*.7z
+backup-*.rar
+backup_*.rar
+postgres-*.tar*
+media-docker-*.tar*
+media-docker-*.zip
+*.bak
+
+# Unused legacy assets
+/frontend/src/assets/hero.png
+/frontend/src/assets/hero/gedung-alkautsar-2.png

@@ -1,0 +1,34 @@
+services:
+  backend:
+    environment:
+      DJANGO_ENV: production
+      DJANGO_PUBLIC_HOST: ${DJANGO_PUBLIC_HOST:?Isi domain produksi tanpa skema atau port}
+      DEBUG: "False"
+      DJANGO_SECURE_COOKIES: "True"
+      DJANGO_SECURE_SSL_REDIRECT: "True"
+      DJANGO_TRUST_PROXY_HTTPS: "True"
+      ALLOWED_HOSTS: ${DJANGO_PUBLIC_HOST:?Isi domain produksi tanpa skema atau port}
+      CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
+      CORS_ALLOWED_ORIGINS: ${DJANGO_CORS_ALLOWED_ORIGINS:-}
+      DJANGO_HSTS_SECONDS: ${DJANGO_HSTS_SECONDS:-86400}
+      DJANGO_SMTP_HOST: ${DJANGO_SMTP_HOST:?Isi host relay SMTP produksi}
+      DJANGO_SMTP_PORT: ${DJANGO_SMTP_PORT:-}
+      DJANGO_SMTP_SECURITY: ${DJANGO_SMTP_SECURITY:-starttls}
+      DJANGO_SMTP_USER: ${DJANGO_SMTP_USER:-}
+      DJANGO_SMTP_PASSWORD: ${DJANGO_SMTP_PASSWORD:-}
+      DJANGO_FROM_EMAIL: ${DJANGO_FROM_EMAIL:?Isi alamat pengirim yang terverifikasi}
+    ports: !reset []
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os; from urllib.request import Request, urlopen; urlopen(Request('http://localhost:8000/api/health/', headers={'Host': os.environ['DJANGO_PUBLIC_HOST']}), timeout=3).close()"]
+
+  frontend:
+    environment:
+      DJANGO_PUBLIC_HOST: ${DJANGO_PUBLIC_HOST:?Isi domain produksi tanpa skema atau port}
+      DJANGO_HSTS_SECONDS: ${DJANGO_HSTS_SECONDS:-86400}
+      NGINX_ENVSUBST_FILTER: "^DJANGO_(PUBLIC_HOST|HSTS_SECONDS)$"
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./frontend/nginx-production.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${DJANGO_TLS_DIR:?Isi direktori sertifikat dan private key TLS}:/etc/nginx/tls:ro

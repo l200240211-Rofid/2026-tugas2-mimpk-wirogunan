@@ -12,13 +12,21 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 import os
+import re
+from urllib.parse import urlsplit
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-load_dotenv(BASE_DIR / ".env")
+DJANGO_ENV = os.getenv("DJANGO_ENV", "development")
+if DJANGO_ENV not in {"development", "production"}:
+    raise ImproperlyConfigured("DJANGO_ENV harus development atau production.")
+PRODUCTION = DJANGO_ENV == "production"
+if not PRODUCTION:
+    load_dotenv(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
@@ -27,7 +35,12 @@ load_dotenv(BASE_DIR / ".env")
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ["SECRET_KEY"]
 
-DEBUG = os.getenv("DEBUG", "False").lower() == "true"
+
+def env_flag(name):
+    return os.getenv(name, "").lower() == "true"
+
+
+DEBUG = not PRODUCTION and env_flag("DEBUG")
 
 
 def env_list(name):
@@ -45,6 +58,29 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
 
 CORS_ALLOW_ALL_ORIGINS = False
+if PRODUCTION:
+    public_host = os.getenv("DJANGO_PUBLIC_HOST", "")
+    if not re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?", public_host):
+        raise ImproperlyConfigured("DJANGO_PUBLIC_HOST harus satu nama domain tanpa skema atau port.")
+    if len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 5 or SECRET_KEY.startswith("django-insecure-"):
+        raise ImproperlyConfigured("SECRET_KEY produksi harus acak, minimal 50 karakter.")
+    ALLOWED_HOSTS = [public_host]
+    CSRF_TRUSTED_ORIGINS = list(dict.fromkeys([f"https://{public_host}", *CSRF_TRUSTED_ORIGINS]))
+    for origin in [*CSRF_TRUSTED_ORIGINS, *CORS_ALLOWED_ORIGINS]:
+        url = urlsplit(origin)
+        if (url.scheme != "https" or not url.hostname or "*" in origin or url.username is not None
+                or url.path or url.query or url.fragment):
+            raise ImproperlyConfigured("Origin produksi harus HTTPS eksplisit tanpa path, wildcard, atau kredensial.")
+
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = PRODUCTION or env_flag("DJANGO_SECURE_COOKIES")
+SECURE_SSL_REDIRECT = PRODUCTION or env_flag("DJANGO_SECURE_SSL_REDIRECT")
+SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
+if PRODUCTION or env_flag("DJANGO_TRUST_PROXY_HTTPS"):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+if PRODUCTION:
+    SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_HSTS_SECONDS", "86400"))
+    if SECURE_HSTS_SECONDS < 1:
+        raise ImproperlyConfigured("DJANGO_HSTS_SECONDS produksi harus positif.")
 
 
 # Application definition
@@ -70,6 +106,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -112,6 +149,18 @@ if os.getenv("DATABASE_URL"):
     DATABASES["default"] = dj_database_url.parse(
         os.environ["DATABASE_URL"]
     )
+elif os.getenv("DJANGO_DATABASE_HOST"):
+    DATABASES["default"] = {
+        "ENGINE": "django.db.backends.postgresql",
+        "HOST": os.environ["DJANGO_DATABASE_HOST"],
+        "PORT": "5432",
+        "NAME": os.environ["POSTGRES_DB"],
+        "USER": os.environ["POSTGRES_USER"],
+        "PASSWORD": os.environ["POSTGRES_PASSWORD"],
+    }
+
+if (PRODUCTION or env_flag("DJANGO_REQUIRE_POSTGRES")) and DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+    raise ImproperlyConfigured("Backend Docker membutuhkan database PostgreSQL.")
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -147,7 +196,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 
 # Email
@@ -158,9 +212,31 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
-
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+if PRODUCTION:
+    email_host = os.getenv("DJANGO_SMTP_HOST", "")
+    DEFAULT_FROM_EMAIL = os.getenv("DJANGO_FROM_EMAIL", "")
+    SERVER_EMAIL = DEFAULT_FROM_EMAIL
+    smtp_user = os.getenv("DJANGO_SMTP_USER", "")
+    smtp_password = os.getenv("DJANGO_SMTP_PASSWORD", "")
+    smtp_security = os.getenv("DJANGO_SMTP_SECURITY", "starttls")
+    if not email_host or not DEFAULT_FROM_EMAIL or bool(smtp_user) != bool(smtp_password):
+        raise ImproperlyConfigured("Isi host dan pengirim SMTP serta kedua kredensial jika relay memakai autentikasi.")
+    if smtp_security not in {"starttls", "tls"}:
+        raise ImproperlyConfigured("DJANGO_SMTP_SECURITY harus starttls atau tls.")
+    MAILERS["default"] = {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": email_host,
+            "port": int(os.getenv("DJANGO_SMTP_PORT") or (465 if smtp_security == "tls" else 587)),
+            "username": smtp_user,
+            "password": smtp_password,
+            "use_tls": smtp_security == "starttls",
+            "use_ssl": smtp_security == "tls",
+            "timeout": 10,
+        },
+    }
+MEDIA_URL = os.getenv("DJANGO_MEDIA_URL") or "/media/"
+MEDIA_ROOT = Path(os.getenv("DJANGO_MEDIA_ROOT") or BASE_DIR / "media")
 
 
 REST_FRAMEWORK = {
@@ -176,14 +252,26 @@ REST_FRAMEWORK = {
         "drf_spectacular.openapi.AutoSchema",
 }
 
+if PRODUCTION:
+    # The only ingress is Nginx, which overwrites X-Forwarded-For.
+    REST_FRAMEWORK["NUM_PROXIES"] = 1
+
 SPECTACULAR_SETTINGS = {
-    "TITLE": "API SDIT Muhammadiyah Al-Kautsar",
-    "DESCRIPTION": "REST API Website AUM Pendidikan",
+    "TITLE": "API MIM PK Wirogunan",
+    "DESCRIPTION": "Dokumentasi REST API website MIM PK Wirogunan.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SERVE_PERMISSIONS": [
         "rest_framework.permissions.AllowAny"
     ],
+    "ENUM_NAME_OVERRIDES": {
+        "KategoriPersonel": "website.models.Pengurus.Kategori",
+        "KategoriProgram": "website.models.Layanan.Kategori",
+        "KategoriAgenda": "website.models.Agenda.Kategori",
+        "KategoriFasilitas": "website.models.Fasilitas.Kategori",
+        "KategoriPrestasi": "website.models.Prestasi.Kategori",
+        "StatusAgenda": "website.models.Agenda.Status",
+        "StatusBerita": "website.models.Berita.STATUS",
+        "StatusSPMB": "website.models.Profil.StatusSPMB",
+    },
 }
-
-STATIC_ROOT = BASE_DIR / "staticfiles"

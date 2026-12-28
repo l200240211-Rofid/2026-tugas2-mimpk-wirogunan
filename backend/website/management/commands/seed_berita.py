@@ -1,11 +1,11 @@
 from datetime import datetime, timezone
 
-from django.conf import settings
 from django.core.files import File
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from website.models import Berita
+from website.seed_assets import direktori_aset_awal
 
 
 SUMBER = "\n\nSumber: Instagram resmi MIM PK Wirogunan\nhttps://www.instagram.com/mimpkwirogunan/"
@@ -55,9 +55,7 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         dibuat = 0
-        aset = settings.BASE_DIR / "seed-assets"
-        if not aset.is_dir():
-            aset = settings.BASE_DIR.parent / "frontend" / "public"
+        aset = direktori_aset_awal()
 
         for berita in BERITA_WIROGUNAN:
             slug = berita["slug"]

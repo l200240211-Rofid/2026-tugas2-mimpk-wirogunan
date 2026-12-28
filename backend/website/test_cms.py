@@ -231,6 +231,58 @@ class CMSIntegrationTest(APITestCase):
             self.assertEqual([row["id"] for row in self.client.get("/api/hero/").data], [lain.pk])
             self.assertEqual(self.client.delete(path).status_code, 204)
 
+    def test_suntingan_profil_cms_tetap_setelah_inisialisasi_berulang(self):
+        # Buat profil lewat alur startup sebelum mengubah nilai bawaannya melalui CMS.
+        self.profil.delete()
+        with TemporaryDirectory() as storage, override_settings(MEDIA_ROOT=storage):
+            call_command("inisialisasi_cms")
+            self.login(self.admin)
+            perubahan = {
+                "tentang": "Narasi yang diperbarui pengurus.",
+                "visi": "",
+                "nama_ketua_prm": "Ketua PRM uji",
+                "tahun_berdiri": None,
+                "statistik_2_label": "",
+                "statistik_2_nilai": None,
+                "statistik_3_nilai": 0,
+            }
+            response = self.client.patch("/api/kelola/profil/", perubahan, format="json")
+            self.assertEqual(response.status_code, 200, response.data)
+            gambar = self.client.patch(
+                "/api/kelola/profil/", {"gambar_utama": foto_uji("profil-cms.png")}, format="multipart",
+            )
+            self.assertEqual(gambar.status_code, 200, gambar.data)
+            galeri = FotoGaleriFasilitas.objects.get(slug="halaman")
+            label = self.client.patch(
+                f"/api/kelola/galeri-fasilitas/{galeri.pk}/", {"ilustrasi": False}, format="json",
+            )
+            self.assertEqual(label.status_code, 200, label.data)
+            kepala = Pengurus.objects.get(kepala_madrasah=True)
+            komite = JabatanOrganisasi.objects.get(nama="KOMITE")
+            prestasi = Prestasi.objects.get(kode_data="kurva-2026")
+            for endpoint, fields in (
+                (f"guru-karyawan/{kepala.pk}", {"nama": "Kepala uji", "gelar": "Gelar uji"}),
+                (f"struktur/{komite.pk}", {"nama_tampil": "Nama komite uji"}),
+                (f"prestasi/{prestasi.pk}", {"deskripsi": ""}),
+            ):
+                edited = self.client.patch(f"/api/kelola/{endpoint}/", fields, format="json")
+                self.assertEqual(edited.status_code, 200, edited.data)
+            for _ in range(2):
+                call_command("inisialisasi_cms")
+
+            self.client.credentials()
+            response = self.client.get("/api/profil/")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual({field: response.data[field] for field in perubahan}, perubahan)
+            self.assertEqual(response.data["gambar_utama"], gambar.data["gambar_utama"])
+            galeri.refresh_from_db()
+            self.assertFalse(galeri.ilustrasi)
+            struktur = {row["nama"]: row for row in self.client.get("/api/struktur/").data}
+            self.assertEqual(struktur["KEPALA MADRASAH"]["nama_pengurus"], "Kepala uji, Gelar uji")
+            self.assertEqual(struktur["KOMITE"]["nama_pengurus"], "Nama komite uji")
+            self.assertEqual(self.client.get(f"/api/prestasi/{prestasi.pk}/").data["deskripsi"], "")
+            self.assertEqual(Profil.objects.count(), 1)
+
     def test_hapus_media_multipart_tetap_menyimpan_file_dan_konten(self):
         self.login(self.admin)
         with TemporaryDirectory() as storage, override_settings(MEDIA_ROOT=storage):

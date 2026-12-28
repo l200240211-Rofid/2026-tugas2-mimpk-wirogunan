@@ -1,0 +1,249 @@
+.prestasi-page {
+  --prestasi-ocean: #07649a;
+  --prestasi-gelap: #084a76;
+  --prestasi-terang: #edf7fd;
+  --prestasi-hijau: #11814c;
+  --prestasi-border: #c8e2f3;
+  --prestasi-bintang: polygon(
+    50% 0%, 64.64% 14.64%, 85.36% 14.64%, 85.36% 35.36%,
+    100% 50%, 85.36% 64.64%, 85.36% 85.36%, 64.64% 85.36%,
+    50% 100%, 35.36% 85.36%, 14.64% 85.36%, 14.64% 64.64%,
+    0% 50%, 14.64% 35.36%, 14.64% 14.64%, 35.36% 14.64%
+  );
+}
+
+.prestasi-page .prestasi-page-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(44px, 6vw, 84px) 0;
+  background: linear-gradient(115deg, #063f6b, #0878b1);
+  text-align: center;
+}
+
+.prestasi-page .prestasi-page-banner::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 28px, #ffffff21 28px 29px),
+    repeating-linear-gradient(-45deg, transparent 0 28px, #ffffff21 28px 29px),
+    radial-gradient(circle, transparent 0 9px, #ffffff26 9.5px 10.5px, transparent 11px)
+      center / 82px 82px;
+  content: "";
+}
+
+.prestasi-page .prestasi-page-banner h1 {
+  margin: 0 0 16px;
+  color: #ffffff;
+  font-size: clamp(2.25rem, 6vw, 4.125rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.prestasi-page .prestasi-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 18px;
+  color: var(--prestasi-gelap);
+  font-size: 0.875rem;
+}
+
+.prestasi-page .prestasi-page-banner .prestasi-breadcrumb {
+  justify-content: center;
+  margin-bottom: 0;
+  color: #ffffff;
+}
+
+.prestasi-page .prestasi-breadcrumb a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prestasi-page .prestasi-archive,
+.prestasi-page.prestasi-archive {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background-color: var(--prestasi-terang);
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 31px, #07649a15 31px 32px),
+    repeating-linear-gradient(-45deg, transparent 0 31px, #07649a15 31px 32px),
+    radial-gradient(ellipse at 50% 43%, #ffffff 0%, #f8fcff 35%, var(--prestasi-terang) 68%, #d7eefb 100%);
+}
+
+.prestasi-archive::before,
+.prestasi-archive::after,
+.prestasi-archive > .container::before {
+  position: absolute;
+  z-index: -1;
+  width: clamp(210px, 38vw, 500px);
+  aspect-ratio: 1;
+  background:
+    repeating-conic-gradient(from 0deg, #07649a2b 0deg 1deg, transparent 1deg 45deg),
+    repeating-radial-gradient(circle, transparent 0 30px, #07649a26 30px 31px),
+    radial-gradient(circle, #07649a0a, #07649a2b);
+  clip-path: var(--prestasi-bintang);
+  pointer-events: none;
+  content: "";
+}
+
+.prestasi-archive::before {
+  top: -6rem;
+  left: -7rem;
+}
+
+.prestasi-archive::after {
+  top: -3.75rem;
+  right: -8rem;
+}
+
+.prestasi-archive > .container::before {
+  bottom: -6.5rem;
+  left: -6rem;
+}
+
+.prestasi-page .prestasi-filters {
+  gap: 14px 18px;
+  margin-bottom: 24px;
+  padding: 18px 20px;
+  border-color: var(--prestasi-border);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px #084a7614;
+}
+
+.prestasi-page .prestasi-filters label {
+  min-width: 0;
+  color: var(--prestasi-gelap);
+}
+
+.prestasi-page .prestasi-filters :is(input, select) {
+  min-height: 46px;
+  border-color: var(--prestasi-border);
+  border-radius: 9px;
+  background: #f8fcff;
+}
+
+.prestasi-page .prestasi-filters svg {
+  top: 14px;
+  color: var(--prestasi-ocean);
+}
+
+.prestasi-page :is(input, select, button, a):focus-visible {
+  outline: 2px solid var(--prestasi-ocean);
+  outline-offset: 2px;
+}
+
+.prestasi-page .prestasi-page-banner a:focus-visible {
+  outline-color: #ffffff;
+}
+
+.prestasi-page :is(.prestasi-card, .prestasi-detail) {
+  border-color: var(--prestasi-border);
+  border-radius: 14px;
+  box-shadow: 0 8px 26px #084a7614;
+}
+
+.prestasi-page .prestasi-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+@media (hover: hover) {
+  .prestasi-page .prestasi-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 34px #084a762b;
+  }
+}
+
+.prestasi-page .prestasi-card-link:focus-visible {
+  outline-offset: -3px;
+}
+
+.prestasi-page .prestasi-card .prestasi-image {
+  aspect-ratio: 1;
+  padding: 10px;
+  border-bottom: 1px solid var(--prestasi-border);
+  background: #e6f3fb;
+}
+
+.prestasi-page .prestasi-poster {
+  color: var(--prestasi-gelap);
+}
+
+.prestasi-page .prestasi-poster svg {
+  color: var(--prestasi-ocean);
+}
+
+.prestasi-page :is(.prestasi-content h3, .prestasi-detail-content h1, .prestasi-related h2) {
+  color: var(--prestasi-gelap);
+}
+
+.prestasi-page .prestasi-badge {
+  background: #fff2d6;
+  color: #784909;
+}
+
+.prestasi-page .prestasi-card-description {
+  margin: 0;
+  color: #334155;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.prestasi-page .prestasi-card-cta {
+  color: var(--prestasi-hijau);
+}
+
+.prestasi-page .prestasi-card-link:hover .prestasi-card-cta,
+.prestasi-page a.prestasi-card-cta:hover {
+  color: #065f46;
+}
+
+.prestasi-page .prestasi-action {
+  background: var(--prestasi-hijau);
+}
+
+.prestasi-page .prestasi-action:hover {
+  background: #065f46;
+}
+
+.prestasi-page .prestasi-detail .prestasi-image {
+  padding: clamp(10px, 2vw, 22px);
+  background: #e6f3fb;
+}
+
+.prestasi-page .prestasi-related {
+  margin-top: clamp(30px, 5vw, 54px);
+}
+
+@media (max-width: 600px) {
+  .prestasi-page .prestasi-filters {
+    padding: 12px;
+    column-gap: 10px;
+  }
+
+  .prestasi-page .prestasi-filters select {
+    padding-inline: 8px;
+  }
+
+  .prestasi-archive::before {
+    left: -5rem;
+  }
+
+  .prestasi-archive::after {
+    right: -6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prestasi-page .prestasi-card {
+    transition: none;
+  }
+
+  .prestasi-page .prestasi-card:hover {
+    transform: none;
+  }
+}

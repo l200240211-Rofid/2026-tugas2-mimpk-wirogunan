@@ -1,0 +1,313 @@
+.fasilitas-section {
+  background: #f0f8f3;
+}
+
+.fasilitas-heading {
+  margin-bottom: 34px;
+  text-align: center;
+}
+
+.fasilitas-heading h1,
+.fasilitas-heading h2 {
+  margin: 8px 0 0;
+  color: var(--dark);
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.18;
+}
+
+.fasilitas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.fasilitas-card {
+  position: relative;
+  display: grid;
+  border-radius: 20px;
+  perspective: 1000px;
+}
+
+.fasilitas-flip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: inherit;
+
+  transform: rotateY(0deg);
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+
+  transition: transform 0.8s ease-in-out;
+  will-change: transform;
+}
+
+.fasilitas-flip.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.fasilitas-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: inherit;
+  box-shadow: 0 10px 28px rgba(6, 78, 59, 0.12);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.fasilitas-face h3 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.25;
+}
+
+.fasilitas-front {
+  background: #fff;
+  color: var(--dark);
+  transform: rotateY(0deg);
+}
+
+.fasilitas-media {
+  display: grid;
+  flex: 1;
+  min-height: 172px;
+  grid-template-rows: minmax(0, 1fr);
+  position: relative;
+}
+
+.fasilitas-media img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fasilitas-placeholder {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, #e8f7ed 30%, #d8f0e0 100%);
+  color: var(--primary);
+}
+
+.fasilitas-front-copy {
+  display: grid;
+  gap: 9px;
+  padding: 20px 24px 22px;
+}
+
+.fasilitas-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fasilitas-front .fasilitas-hint {
+  color: var(--primary);
+}
+
+.fasilitas-back {
+  gap: 12px;
+  padding: 22px 24px;
+  background: #047857;
+  color: #fff;
+  transform: rotateY(180deg);
+}
+
+.fasilitas-back h3::after {
+  display: block;
+  width: 36px;
+  height: 3px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: #fbbf24;
+  content: "";
+}
+
+.fasilitas-detail p {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.55;
+}
+
+.fasilitas-detail dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.fasilitas-detail p + dl {
+  margin-top: 10px;
+}
+
+.fasilitas-detail dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 8px;
+}
+
+.fasilitas-detail dt {
+  font-weight: 700;
+}
+
+.fasilitas-detail dd {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.fasilitas-back .fasilitas-hint {
+  margin-top: auto;
+}
+
+.fasilitas-back .fasilitas-hint svg {
+  color: #fbbf24;
+}
+
+.fasilitas-toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.fasilitas-toggle:focus-visible {
+  outline: 3px solid var(--dark);
+  outline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .fasilitas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .fasilitas-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fasilitas-flip {
+    transition: none;
+  }
+}
+
+/* TEMA HIJAU KHUSUS FASILITAS */
+
+.fasilitas-section {
+  background-color: #f0fdf4;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 19px,
+      rgba(0, 141, 57, 0.08) 19px,
+      rgba(0, 141, 57, 0.08) 20px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 19px,
+      rgba(0, 141, 57, 0.08) 19px,
+      rgba(0, 141, 57, 0.08) 20px
+    );
+}
+
+.fasilitas-heading .eyebrow {
+  color: #008d39;
+}
+
+.fasilitas-heading h1,
+.fasilitas-heading h2 {
+  color: #065f46;
+}
+
+.fasilitas-front {
+  background: #ffffff;
+  color: #065f46;
+}
+
+.fasilitas-front h3 {
+  color: #065f46;
+}
+
+.fasilitas-front .fasilitas-hint {
+  color: #008d39;
+}
+
+.fasilitas-back {
+  background: #047857;
+  color: #ffffff;
+}
+
+.fasilitas-back h3 {
+  color: #ffffff;
+}
+
+.fasilitas-face {
+  box-shadow: 0 10px 28px rgba(6, 95, 70, 0.12);
+}
+
+.fasilitas-section .view-all-button {
+  background: #008d39;
+  border-color: #008d39;
+  color: #ffffff;
+}
+
+.fasilitas-section .view-all-button:hover {
+  background: #065f46;
+  border-color: #065f46;
+}
+
+.home-pattern > .fasilitas-section {
+  background-color: #f0fdf4;
+  background-image: inherit;
+}
+
+/* Tema hijau fasilitas di Beranda */
+
+.home-pattern > .fasilitas-section {
+  background-color: #f0fdf4;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0px,
+      transparent 19px,
+      rgba(0, 141, 57, 0.08) 19px,
+      rgba(0, 141, 57, 0.08) 20px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0px,
+      transparent 19px,
+      rgba(0, 141, 57, 0.08) 19px,
+      rgba(0, 141, 57, 0.08) 20px
+    );
+  background-attachment: fixed;
+}
+
+.fasilitas-section .section-bottom-button .view-all-button {
+  background: #008d39 !important;
+  border-color: #008d39 !important;
+  color: #ffffff !important;
+}
+
+.fasilitas-section .section-bottom-button .view-all-button:hover {
+  background: #065f46 !important;
+  border-color: #065f46 !important;
+}
+
+/* Background putih khusus fasilitas di Beranda */
+.home-pattern > .fasilitas-section {
+  background: transparent;
+}

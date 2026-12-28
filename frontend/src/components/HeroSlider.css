@@ -1,0 +1,316 @@
+.hero-region {
+  --stats-overlap: clamp(3.75rem, 1.5rem + 3vi, 6rem);
+  --hero-control-size: 2.875rem;
+  --hero-control-inset: 1.25rem;
+  --hero-height: clamp(24rem, min(80svh, 27rem + 24vi), clamp(45rem, 37rem + 9vi, 51rem));
+}
+
+.hero-sapen {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-block-size: var(--hero-height);
+  overflow: hidden;
+  background: #0c4a6e;
+  color: #fff;
+}
+
+.hero-images,
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-images {
+  overflow: hidden;
+}
+
+.hero-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% 38%;
+  opacity: 0;
+  transition: opacity 900ms ease-in-out;
+}
+
+.hero-background:first-child {
+  object-position: 59% 42%;
+  opacity: 1;
+}
+
+.hero-background.is-active {
+  opacity: 1;
+}
+
+.hero-overlay {
+  background: linear-gradient(90deg, #031724ad, #03172478 48%, #03172429);
+}
+
+.hero-sapen-content {
+  position: relative;
+  z-index: 2;
+  width: min(var(--site-content-width), 100% - 2 * (var(--hero-control-inset) + var(--hero-control-size) + 0.75rem));
+  padding-block: clamp(3rem, var(--hero-height) * 0.15, 8rem) 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.hero-sapen-content:last-child {
+  padding-block-end: calc(var(--stats-overlap) + 1.5rem);
+}
+
+.hero-welcome {
+  color: #7dd3fc;
+  font-size: clamp(1.3125rem, 0.62rem + 1.27vi, 2.125rem);
+  font-weight: 700;
+}
+
+.hero-sapen-content h1 {
+  max-inline-size: 60rem;
+  margin: 0.9375rem 0;
+  color: #fff;
+  font-size: clamp(2rem, 1rem + 2.4vi, 4rem);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.hero-sapen-content p {
+  max-inline-size: 58ch;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.125rem, 0.9rem + 0.67vi, 1.6875rem);
+}
+
+.hero-sapen-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  margin-top: clamp(1.25rem, 2.5vi, 2rem);
+}
+
+.hero-btn-ppdb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1.5rem;
+  border: 2px solid #fbbf24;
+  border-radius: 8px;
+  background: #fbbf24;
+  color: #172033;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.hero-btn-ppdb:hover {
+  background: #f59e0b;
+  color: #172033;
+  transform: translateY(-2px);
+}
+
+.hero-slider-controls {
+  padding-block-end: calc(var(--stats-overlap) + clamp(1.25rem, 2.4vi, 2.1875rem));
+}
+
+.slider-arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: var(--hero-control-size);
+  height: var(--hero-control-size);
+  padding: 0;
+  border: 1px solid #ffffff50;
+  border-radius: 50%;
+  background: #00000035;
+  color: #fff;
+  transform: translateY(-50%);
+}
+
+.slider-prev {
+  inset-inline-start: var(--hero-control-inset);
+}
+
+.slider-next {
+  inset-inline-end: var(--hero-control-inset);
+}
+
+.slider-arrow:hover {
+  background: #075985;
+}
+
+.slider-dots {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  width: var(--site-content-width);
+  margin-inline: auto;
+}
+
+.slider-dots button {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  background: #ffffff80;
+  transition: 0.3s;
+}
+
+.slider-dots button.active {
+  width: 30px;
+  background: #fbbf24;
+}
+
+.slider-dots .slider-pause {
+  width: auto;
+  height: auto;
+  padding: 5px 12px;
+  background: #00000055;
+  color: #fff;
+}
+
+.slider-dots .slider-pause svg {
+  display: block;
+}
+
+.stats-background {
+  position: relative;
+  display: flow-root;
+}
+
+.stats-background > .floating-stats {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: calc(-1 * var(--stats-overlap)) 2.5rem;
+  padding: clamp(1.25rem, 2.5vi, 3.5rem) clamp(1.25rem, 1.6vi, 2.625rem);
+  border-radius: 20px;
+  background: #075985;
+  color: #fff;
+  box-shadow: 0 15px 35px #0c4a6e30;
+}
+
+.floating-stat {
+  min-width: 0;
+  padding: 0.75rem clamp(0.5rem, 1.6vi, 2rem);
+  border-inline-end: 1px solid #ffffff70;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.floating-stat:last-child {
+  border-inline-end: 0;
+}
+
+.floating-stat svg {
+  width: clamp(2rem, 1.1rem + 1.05vi, 2.75rem);
+  height: auto;
+  color: #e0f2fe;
+}
+
+.floating-stat h2 {
+  margin: 0.625rem 0;
+  color: #7dd3fc;
+  font-size: clamp(2.1875rem, 1.25rem + 2.5vi, 4.5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.floating-stat p {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1rem, 0.85rem + 0.18vi, 1.2rem);
+  font-weight: 500;
+}
+
+.floating-stat:nth-child(2) h2 {
+  color: #86efac;
+}
+
+.floating-stat:nth-child(3) h2 {
+  color: #fdba74;
+}
+
+.floating-stat:nth-child(4) h2 {
+  color: #bae6fd;
+}
+
+@media (max-width: 48rem) {
+  .hero-region {
+    --hero-height: clamp(23rem, 78svh, 34rem);
+    --stats-overlap: 3.4375rem;
+    --hero-control-size: 2rem;
+  }
+
+  .hero-overlay {
+    background: linear-gradient(180deg, #031724ad, #03172480 55%, #03172438);
+  }
+
+  .hero-sapen-content {
+    width: var(--site-content-width);
+    padding-inline: min(1.125rem, 4vi);
+  }
+
+  .hero-slider-controls {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    width: var(--site-content-width);
+    margin-inline: auto;
+  }
+
+  .slider-arrow {
+    position: static;
+    transform: none;
+  }
+
+  .slider-dots {
+    width: auto;
+  }
+
+  .stats-background > .floating-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.25rem;
+    padding: 1.25rem 0.5rem;
+  }
+
+  .floating-stat {
+    padding: 0.625rem 0.3125rem;
+  }
+
+  .floating-stat:nth-child(2n) {
+    border-inline-end: 0;
+  }
+
+  .floating-stat svg {
+    width: 1.5rem;
+  }
+
+  .floating-stat h2 {
+    font-size: clamp(1.375rem, 1rem + 3.65vi, 1.875rem);
+  }
+
+  .floating-stat p {
+    font-size: clamp(0.6875rem, 0.6rem + 0.35vi, 0.875rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-background,
+  .hero-btn-ppdb {
+    transition: none;
+  }
+}

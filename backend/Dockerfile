@@ -5,7 +5,12 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY . .
-COPY --from=berita_assets /berita-ppdb.png /berita-asas.png /berita-milad.png ./seed-assets/
+COPY --from=berita_assets \
+    /berita-ppdb.png /berita-asas.png /berita-milad.png \
+    /hero-wirogunan-hd-2.jpg /selayang-wirogunan-hd.png \
+    /brosur-spmb-depan.jpg /brosur-spmb-belakang.jpg \
+    /tahfidz2.png /program-quran-camp.png \
+    ./seed-assets/
 ENV PATH="/app/.venv/bin:$PATH" \
     PORT=8000 \
     PYTHONUNBUFFERED=1 \
